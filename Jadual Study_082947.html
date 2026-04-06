@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Tracker</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top left, rgba(148, 187, 233, 0.35), transparent 32%),
+                        radial-gradient(circle at bottom right, rgba(233, 194, 237, 0.35), transparent 28%),
+                        linear-gradient(135deg, #f7f8fc 0%, #e8f1ff 45%, #fff7f5 100%);
+            color: #2c3e50;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: url('https://images.unsplash.com/photo-1517816743773-6e0fd518b4a6?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .page-wrapper {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 30px 24px 40px;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 2.35rem;
+            letter-spacing: 0.02em;
+        }
+
+        p {
+            max-width: 760px;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #4b5872;
+        }
+
+        .form-switch {
+            margin: 18px 0 24px;
+        }
+
+        .study-button {
+            margin-right: 10px;
+            padding: 11px 18px;
+            border: 1px solid rgba(44, 62, 80, 0.18);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.88);
+            color: #2c3e50;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+
+        .study-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(44, 62, 80, 0.08);
+        }
+
+        .study-button.active {
+            background: #6c8bf5;
+            color: #fff;
+            border-color: rgba(108, 139, 245, 0.9);
+        }
+
+        .current-form {
+            margin-bottom: 24px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #2c3e50;
+        }
+
+        #subjectsContainer {
+            display: grid;
+            gap: 20px;
+        }
+
+        .subject {
+            padding: 18px 22px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 45px rgba(44, 62, 80, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .subject h2 {
+            margin: 0 0 14px;
+            font-size: 1.35rem;
+            color: #1a2a42;
+        }
+
+        .chapter {
+            margin-left: 16px;
+            margin-bottom: 10px;
+            font-size: 0.98rem;
+        }
+
+        .chapter label {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            color: #34495e;
+        }
+
+        input[type='checkbox'] {
+            width: 18px;
+            height: 18px;
+            accent-color: #6c8bf5;
+        }
+
+        .footer-note {
+            margin-top: 36px;
+            color: #5a6b87;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <h1>Study Progress Tracker</h1>
+        <p>Check the boxes for Bab you have studied. Your progress is saved automatically per Form 4 / Form 5.</p>
+
+        <div class="form-switch">
+            <button id="form4Btn" class="study-button active">Form 4</button>
+            <button id="form5Btn" class="study-button">Form 5</button>
+        </div>
+
+        <div id="currentForm" class="current-form">Current: Form 4</div>
+        <div id="subjectsContainer"></div>
+    </div>
+
+    <script>
+        const formDefinitions = {
+            'Form 4': {
+                Math: 10,
+                Physic: 6,
+                Chemistry: 8,
+                Addmath: 10,
+                History: 10
+            },
+            'Form 5': {
+                Math: 8,
+                Physic: 7,
+                Chemistry: 5,
+                Addmath: 8,
+                History: 10
+            }
+        };
+
+        const chapterNames = {
+            'Form 4': {
+                Math: {
+                    1: 'Fungsi dan Persamaan Kuadratik',
+                    2: 'Asas Nombor',
+                    3: 'Penaakulan Logik',
+                    4: 'Operasi Set',
+                    5: 'Rangkaian Dalam Teori Graf',
+                    6: 'Ketaksamaan Linear dalam Dua Pemboleh Ubah',
+                    7: 'Graf Gerakan',
+                    8: 'Sukatan Serakan Data Tak Terkumpul',
+                    9: 'Kebarangkalian Peristiwa Bergabung',
+                    10: 'Pengurusan Kewangan'
+                },
+                Physic: {
+                    1: 'Pengukuran',
+                    2: 'Daya dan Gerakan I',
+                    3: 'Kegravitian',
+                    4: 'Haba',
+                    5: 'Gelombang',
+                    6: 'Cahaya dan Optik'
+                },
+                Chemistry: {
+                    1: 'Pengenalan kepada Kimia',
+                    2: 'Jirim dan Struktur Atom',
+                    3: 'Konsep Mol, Formula dan Persamaan Kimia',
+                    4: 'Jadual Berkala Unsur',
+                    5: 'Ikatan Kimia',
+                    6: 'Asid, Bes dan Garam',
+                    7: 'Kadar Tindak Balas',
+                    8: 'Bahan Buatan dalam Industri'
+                },
+                Addmath: {
+                    1: 'Fungsi',
+                    2: 'Fungsi Kuadratik',
+                    3: 'Sistem Persamaan',
+                    4: 'Indeks, Surd dan Logaritma',
+                    5: 'Janjang',
+                    6: 'Hukum Linear',
+                    7: 'Geometri Koordinat',
+                    8: 'Vektor',
+                    9: 'Penyelesaian Segitiga',
+                    10: 'Nombor Indeks'
+                },
+                History: {
+                    1: 'Warisan Negara Bangsa',
+                    2: 'Kebangkitan Nasionalisme',
+                    3: 'Konflik Dunia dan Pendudukan Jepun di Negara Kita',
+                    4: 'Era Pentadbiran Britania di Negara Kita',
+                    5: 'Persekutuan Tanah Melayu 1948',
+                    6: 'Ancaman Komunis dan Perisytiharan Darurat',
+                    7: 'Usaha ke Arah Kemerdekaan',
+                    8: 'Pilihan Raya',
+                    9: 'Perlembagaan Persekutuan Tanah Melayu 1957',
+                    10: 'Pemasyhuran Kemerdekaan'
+                }
+            },
+            'Form 5': {
+                Math: {
+                    1: 'Ubahan',
+                    2: 'Matriks',
+                    3: 'Matematik Pengguna: Insurans',
+                    4: 'Matematik Pengguna: Percukaian',
+                    5: 'Kekongruenan, Pembesaran dan Gabungan Transformasi',
+                    6: 'Nisbah dan Graf Fungsi Trigonometri',
+                    7: 'Sukatan Serakan Data Terkumpul',
+                    8: 'Pemodelan Matematik'
+                },
+                Physic: {
+                    1: 'Daya dan Gerakan II',
+                    2: 'Tekanan',
+                    3: 'Elektrik',
+                    4: 'Elektromagnetisme',
+                    5: 'Elektronik',
+                    6: 'Fizik Nuklear',
+                    7: 'Fizik Kuantum'
+                },
+                Chemistry: {
+                    1: 'Keseimbangan Redoks',
+                    2: 'Sebatian Karbon',
+                    3: 'Termokimia',
+                    4: 'Polimer',
+                    5: 'Kimia Pengguna dan Industri'
+                },
+                Addmath: {
+                    1: 'Sukatan Membulat',
+                    2: 'Pembezaan',
+                    3: 'Pengamiran',
+                    4: 'Pilih Atur dan Gabungan',
+                    5: 'Taburan Kebarangkalian',
+                    6: 'Fungsi Trigonometri',
+                    7: 'Pengaturcaraan Linear',
+                    8: 'Kinematik Gerakan Linear'
+                },
+                History: {
+                    1: 'Kedaulatan Negara',
+                    2: 'Perlembagaan Persekutuan',
+                    3: 'Raja Berperlembagaan dan Demokrasi Berparlimen',
+                    4: 'Sistem Persekutuan',
+                    5: 'Pembentukan Malaysia',
+                    6: 'Cabaran Selepas Pembentukan Malaysia',
+                    7: 'Membina Kesejahteraan Negara',
+                    8: 'Membina Kemakmuran Negara',
+                    9: 'Dasar Luar Malaysia',
+                    10: 'Kecemerlangan Malaysia di Persada Dunia'
+                }
+            }
+        };
+
+        let currentForm = 'Form 4';
+
+        function createChapterCheckbox(subject, chapterNumber) {
+            const chapterDiv = document.createElement('div');
+            chapterDiv.className = 'chapter';
+
+            const label = document.createElement('label');
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.id = `${currentForm.toLowerCase().replace(' ', '-')}-${subject.toLowerCase()}-${chapterNumber}`;
+            checkbox.addEventListener('change', saveProgress);
+
+            const chapterTitle = chapterNames[currentForm]?.[subject]?.[chapterNumber];
+            const labelText = chapterTitle ? `Bab ${chapterNumber}: ${chapterTitle}` : `Bab ${chapterNumber}`;
+            label.appendChild(checkbox);
+            label.append(` ${labelText}`);
+            chapterDiv.appendChild(label);
+            return chapterDiv;
+        }
+
+        function renderSubjects() {
+            const container = document.getElementById('subjectsContainer');
+            container.innerHTML = '';
+
+            const subjects = formDefinitions[currentForm];
+            Object.keys(subjects).forEach(subject => {
+                const subjectDiv = document.createElement('div');
+                subjectDiv.className = 'subject';
+
+                const heading = document.createElement('h2');
+                heading.textContent = subject;
+                subjectDiv.appendChild(heading);
+
+                for (let i = 1; i <= subjects[subject]; i++) {
+                    subjectDiv.appendChild(createChapterCheckbox(subject, i));
+                }
+
+                container.appendChild(subjectDiv);
+            });
+
+            loadProgress();
+        }
+
+        function saveProgress() {
+            const checkboxes = document.querySelectorAll('#subjectsContainer input[type="checkbox"]');
+            const progress = JSON.parse(localStorage.getItem('studyProgress') || '{}');
+            progress[currentForm] = progress[currentForm] || {};
+
+            checkboxes.forEach(cb => {
+                progress[currentForm][cb.id] = cb.checked;
+            });
+
+            localStorage.setItem('studyProgress', JSON.stringify(progress));
+        }
+
+        function loadProgress() {
+            const progress = JSON.parse(localStorage.getItem('studyProgress') || '{}');
+            const formProgress = progress[currentForm] || {};
+
+            document.querySelectorAll('#subjectsContainer input[type="checkbox"]').forEach(cb => {
+                cb.checked = !!formProgress[cb.id];
+            });
+        }
+
+        function setForm(formName) {
+            currentForm = formName;
+            document.getElementById('currentForm').textContent = `Current: ${formName}`;
+            document.getElementById('form4Btn').classList.toggle('active', formName === 'Form 4');
+            document.getElementById('form5Btn').classList.toggle('active', formName === 'Form 5');
+            renderSubjects();
+        }
+
+        window.onload = function() {
+            document.getElementById('form4Btn').addEventListener('click', () => setForm('Form 4'));
+            document.getElementById('form5Btn').addEventListener('click', () => setForm('Form 5'));
+            setForm('Form 4');
+        };
+    </script>
+</body>
+</html>
